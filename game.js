@@ -229,87 +229,88 @@ function gainXP(amount) {
         addFloatingText(player.x - 16, player.y - 26, 'LEVEL UP! LVL ' + player.lvl, '#4ade80');
     }
     updateHUD();
-}
-
-function addFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, life: 55 }); }
-function spawnParticles(x, y, color, count = 10) {
-    for (let i = 0; i < count; i++) {
-        particles.push({ x, y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, size: 2 + Math.floor(Math.random() * 3), color, life: 24 + Math.random() * 14 });
-    }
-}
-
-function triggerSmash() {
-    if (dialogOpen || player.smashTimer > 0) return;
-    player.smashTimer = 16;
-    audio.playSmash();
-    const reach = 46;
-    let sx = player.x + player.w / 2, sy = player.y + player.h / 2;
-    if (player.dir === 'up') sy -= reach;
-    if (player.dir === 'down') sy += reach;
-    if (player.dir === 'left') sx -= reach;
-    if (player.dir === 'right') sx += reach;
-    spawnParticles(sx, sy, '#fde047', 10);
-    for (let i = barrels.length - 1; i >= 0; i--) {
-        const b = barrels[i];
-        if (Math.hypot((b.x + 11) - sx, (b.y + 11) - sy) < 42) {
-            spawnParticles(b.x + 11, b.y + 11, '#d97706', 16);
-            barrels.splice(i, 1);
-            player.barrelsSmashed++;
-            gainXP(35);
-            addFloatingText(b.x - 16, b.y - 16, 'BARRIL QUEBRADO! +35 XP', '#fbbf24');
-            if (player.barrelsSmashed === 4) {
-                audio.playQuestDone();
-                addFloatingText(player.x - 32, player.y - 42, 'MISSÃO BARRIS COMPLETA!', '#4ade80');
+// Carregamento dos Sprites PNG da pasta sprites/ com Fallback Pixel Art
+function createFallbackSprite(grid, scale = 2) {
+    const pal = {
+        'O': '#14101d', 'H': '#2c1e16', 'h': '#4a3326', 'S': '#f7c59f', 's': '#dc9c72',
+        'W': '#ffffff', 'w': '#cbd5e1', 'B': '#1d4ed8', 'b': '#3b82f6', 'L': '#78350f',
+        'l': '#9a4a18', 'G': '#fbbf24', 'g': '#d97706', 'E': '#1e293b', 'C': '#9a5b25',
+        'c': '#c6823e', 'k': '#6e3d14', 'R': '#e11d48', 'P': '#fda4af', 'M': '#64748b',
+        'm': '#cbd5e1', 'T': '#b45309'
+    };
+    const off = document.createElement('canvas');
+    off.width = grid[0].length * scale;
+    off.height = grid.length * scale;
+    const octx = off.getContext('2d');
+    for (let y = 0; y < grid.length; y++) {
+        for (let x = 0; x < grid[y].length; x++) {
+            const ch = grid[y][x];
+            if (ch !== '.' && pal[ch]) {
+                octx.fillStyle = pal[ch];
+                octx.fillRect(x * scale, y * scale, scale, scale);
             }
         }
     }
+    return off;
 }
 
-function interactWithWorld() {
-    if (dialogOpen) return;
-    const px = player.x + player.w / 2, py = player.y + player.h / 2;
-    for (const npc of npcs) {
-        if (Math.hypot((npc.x + npc.w / 2) - px, (npc.y + npc.h / 2) - py) < 58) { handleNPCDialog(npc); return; }
-    }
-    if (!player.carryingCoil) {
-        for (const coil of steelCoils) {
-            if (!coil.collected && Math.hypot((coil.x + 16) - px, (coil.y + 16) - py) < 52) {
-                coil.collected = true;
-                player.carryingCoil = true;
-                audio.playDrink();
-                addFloatingText(player.x - 28, player.y - 28, 'BOBINA DE AÇO CARREGADA!', '#38bdf8');
-                openDialog('BOBINA DE AÇO (24 TONELADAS)', 'Com seus 1,89m e força de gerente raiz, você ergueu a bobina de aço! Leve-a até o Caminhão Prancha vermelho ao lado.');
-                return;
-            }
-        }
-    }
-    const truck = solids.find(s => s.type === 'TRUCK');
-    if (truck && Math.hypot((truck.x + truck.w / 2) - px, (truck.y + truck.h / 2) - py) < 115) {
-        if (player.carryingCoil) {
-            player.carryingCoil = false;
-            player.coilsDelivered++;
-            gainXP(50);
-            audio.playQuestDone();
-            spawnParticles(truck.x + 90, truck.y + 28, '#38bdf8', 18);
-            openDialog(
-                player.coilsDelivered >= 3 ? 'CARGA COMPLETA NO CAMINHÃO!' : 'BOBINA EMBARCADA (' + player.coilsDelivered + '/3)',
-                player.coilsDelivered >= 3 ? 'As 3 bobinas de aço foram travadas com segurança na prancha! Logística 100% concluída (+150 XP)!' : 'Excelente! Mais uma bobina de aço posicionada no caminhão prancha. Busque as restantes no pátio da transportadora!'
-            );
-        } else {
-            openDialog('CAMINHÃO PRANCHA DA TRANSPORTADORA', 'Bobinas embarcadas: ' + player.coilsDelivered + '/3. Pegue as bobinas de aço no pátio à direita e traga até aqui!');
-        }
+function loadSprite(path, fallbackGrid) {
+    const fallback = createFallbackSprite(fallbackGrid, 2);
+    const img = new Image();
+    img.src = path;
+    return { img, fallback };
+}
+
+function drawSpr(sprObj, x, y) {
+    if (sprObj.img.complete && sprObj.img.naturalWidth > 0) {
+        ctx.drawImage(sprObj.img, x, y);
+    } else {
+        ctx.drawImage(sprObj.fallback, x, y);
     }
 }
 
-function handleNPCDialog(npc) {
-    if (npc.role === 'wife') {
-        const msg = player.drunk >= 40
-            ? 'Amor, você já exagerou no chopp e a tela está girando! Toma uma água, um bretzel e descansa aqui comigo na praça pra melhorar!'
-            : 'Oi amor! Estou curtindo a festa aqui perto do jardim florido. Se a visão ficar turva de tanto chopp, vem falar comigo que eu cuido de você!';
-        openDialog('ESPOSA (CARINHO & CURA)', msg, [
-            { label: '❤️ CURAR BEBEDEIRA + BÊNÇÃO', action: () => { player.drunk = 0; player.hp = player.maxHp; player.wifeBlessing = true; player.wifeHeals++; audio.playWifeHeal(); spawnParticles(player.x + 9, player.y, '#f472b6', 18); addFloatingText(player.x - 18, player.y - 26, 'VISÃO 100% LIMPA!', '#f472b6'); closeDialog(); } },
-            { label: 'VOLTAR À FESTA', secondary: true, action: closeDialog }
-        ]);
+const heroIdleSprite = loadSprite('./sprites/hero_idle.png', [
+    '.....OOOOOOO......','....OHhhhhhHO.....','...OHHHHHHHHHO....','...OSSSSSSSSSO....',
+    '...OSEESSSSEEO....','...OSSSSSSSSSO....','..OOHHHHHHHHHOO...','..OHhHHHHHHHhHO...',
+    '..OHHHHHHHHHHHO...','...OHHHHHHHHHO....','....OOOHHHOOO.....','..OOWWWWWWWWWOO...',
+    '.OWbWWbWWbWWbWWO..','.OWbWWLWWWLWWbWO..','.OSSWWLWWWLWWSSO..','.OSSWWLLLLLWWSSO.O',
+    '.OSSWWLlGLlWWSSOOG','.OOsWWLLLLLWWsSOOG','..O.OLLLLLLLO.O.OO','....OLLLLLLLO.....',
+    '....OLLLOLLLO.....','....OwwWOwWwO.....','....OwwWOwWwO.....','....OLLLOLLLO.....',
+    '....OLLLOLLLO.....','...OOLLLOLLLOO....','..OOOOOOOOOOOOO...','..................'
+]);
+const heroWalkSprite = loadSprite('./sprites/hero_walk.png', [
+    '.....OOOOOOO......','....OHhhhhhHO.....','...OHHHHHHHHHO....','...OSSSSSSSSSO....',
+    '...OSEESSSSEEO....','...OSSSSSSSSSO....','..OOHHHHHHHHHOO...','..OHhHHHHHHHhHO...',
+    '..OHHHHHHHHHHHO...','...OHHHHHHHHHO....','....OOOHHHOOO.....','..OOWWWWWWWWWOO...',
+    '.OWbWWbWWbWWbWWO..','.OWbWWLWWWLWWbWO..','.OSSWWLWWWLWWSSO.O','.OSSWWLLLLLWWSSOOG',
+    '.OSSWWLlGLlWWSSOOG','.OOsWWLLLLLWWsSOOO','..O.OLLLLLLLO.O...','....OLLLLLLLO.....',
+    '...OLLLO.OLLLO....','...OwwWO.OwWwO....','..OLLLO...OLLLO...','..OLLLO...OLLLO...',
+    '.OOLLLO...OLLLOO..','.OOOOOO...OOOOOO..','..................','..................'
+]);
+const wifeSprite = loadSprite('./sprites/wife.png', [
+    '....OOOOOOOO....','...OCccccccCO...','..OCcCCCCCCcCO..','.OCcSSSSSSSScCO.',
+    '.OCSSEESSSSEESCO','.OCSSPSSSSSPPSCO','.OCcSSSSSSSScCO.','.OkCcOOOOOOcCkO.',
+    '.OkCOOWWWWOOCkO.','.OkCOWRRRRWOCkO.','.OkCOSRRRRWOCkO.','.OkCOSRRRRWOCkO.',
+    '..O.ORWWWWRO.O..','...ORWWWWWWRO...','..ORRWWWWWWWRRO.','..ORRWWWWWWWRRO.',
+    '..OOOOOOOOOOOO..','....OSSO.OSSO...','....OSSO.OSSO...','...OORRO.OORRO..',
+    '...OOOOO.OOOOO..','................'
+]);
+const choppSprite = loadSprite('./sprites/chopp.png', [
+    '..OOOOOOOOOO....','.OWWWWWWWWWWO...','OWWWwWWWWwWWWO..','OWWWWWWWWWWWWO..',
+    '.OOGGGGGGGGOOO..','.OGgGGGGGGGO.GO.','.OGgGGGGGGGO.GO.','.OGgGGGGGGGO.GO.',
+    '.OGgGGGGGGGO.GO.','.OGgGGGGGGGOOO..','.OGgGGGGGGGO....','.OGGGGGGGGGO....',
+    '.OOOOOOOOOO.....'
+]);
+const bretzelSprite = loadSprite('./sprites/bretzel.png', [
+    '..OOOO...OOOO...','.OTTTTO.OTTTTO..','OTTOOTTOOTTOOTTO','OTTO.OTTTTO.OTTO',
+    'OTTO..OTTO..OTTO','.OTTOOTTTTOOTTO.','..OOTTOOOOTTOO..','.OTTO......OTTO.',
+    '.OOOO......OOOO.'
+]);
+const coilSprite = loadSprite('./sprites/coil.png', [
+    '...OOOOOOOOOO...','..OmmmmmmmmmmO..','.OmMMMMMMMMMMmO.','OmMMOOOOOOOOOMmO',
+    'OmMOmmmmmmmmOMmO','OmMOmOOOOOOmOMmO','OmMOmOOOOOOmOMmO','OmMOmmmmmmmmOMmO',
+    'OmMMOOOOOOOOOMmO','.OmMMMMMMMMMMmO.','..OmmmmmmmmmmO..','...OOOOOOOOOO...'
+]);
     } else if (npc.role === 'bartender') {
         openDialog('MESTRE HANS (BARRACA DE CHOPP)', 'Willkommen! Um gigante de 1,89m merece o nosso caneco especial de 1 Litro! Cuidado: cada chopp aumenta XP, mas sobe a bebedeira!', [
             { label: '🍺 TOMAR CHOPP 1L (+45 XP)', action: () => { player.chopps++; player.drunk = Math.min(100, player.drunk + 24); player.hp = Math.min(player.maxHp, player.hp + 15); audio.playDrink(); spawnParticles(player.x + 9, player.y, '#fbbf24', 12); gainXP(45); closeDialog(); if (player.drunk >= 100) triggerEndGame(false); else if (player.drunk >= 70) addFloatingText(player.x - 24, player.y - 28, 'VISÃO TURVA! PROCURE SUA ESPOSA!', '#ef4444'); } },
@@ -443,23 +444,26 @@ function drawHeroTopDown() {
     ctx.fillStyle = 'rgba(10, 14, 26, 0.45)'; ctx.fillRect(hx + 8, Math.round(player.y + 24), 20, 6);
     if (player.wifeBlessing) { ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)'; ctx.lineWidth = 2; ctx.strokeRect(hx + 2, hy + 2, 32, 52); }
     const sprite = (moving && Math.floor(frameCount / 7) % 2 === 1) ? heroWalkSprite : heroIdleSprite;
-    if (sprite.complete && sprite.naturalWidth > 0) {
-        ctx.save();
-        if (player.dir === 'left') { ctx.translate(hx + 36, hy - bob); ctx.scale(-1, 1); ctx.drawImage(sprite, 0, 0); }
-        else ctx.drawImage(sprite, hx, hy - bob);
-        ctx.restore();
+    ctx.save();
+    if (player.dir === 'left') {
+        ctx.translate(hx + 36, hy - bob);
+        ctx.scale(-1, 1);
+        drawSpr(sprite, 0, 0);
+    } else {
+        drawSpr(sprite, hx, hy - bob);
     }
+    ctx.restore();
     if (player.smashTimer > 0) {
         ctx.fillStyle = '#fef08a'; ctx.fillRect(hx + (player.dir === 'left' ? -10 : 34), hy + 14 - bob, 12, 12);
         ctx.fillStyle = '#f59e0b'; ctx.fillRect(hx + (player.dir === 'left' ? -8 : 36), hy + 16 - bob, 8, 8);
     }
-    if (player.carryingCoil && coilSprite.complete) ctx.drawImage(coilSprite, hx + 2, hy - 26 - bob);
+    if (player.carryingCoil) drawSpr(coilSprite, hx + 2, hy - 26 - bob);
 }
 
 function drawWifeTopDown(npc) {
     const wx = Math.round(npc.x - 6), wy = Math.round(npc.y - 16), bob = Math.round(Math.abs(Math.sin(frameCount * 0.14) * 2));
     ctx.fillStyle = 'rgba(10, 14, 26, 0.42)'; ctx.fillRect(wx + 7, Math.round(npc.y + 22), 18, 5);
-    if (wifeSprite.complete && wifeSprite.naturalWidth > 0) ctx.drawImage(wifeSprite, wx, wy - bob);
+    drawSpr(wifeSprite, wx, wy - bob);
     const pulse = Math.round(Math.sin(frameCount * 0.14) * 2);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(wx - 8, wy - 14 + pulse, 48, 11);
     ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 1; ctx.strokeRect(wx - 8, wy - 14 + pulse, 48, 11);
@@ -509,7 +513,7 @@ function drawPickupItem(item) {
     ctx.fillStyle = item.type === 'chopp' ? 'rgba(251, 191, 36, 0.25)' : 'rgba(74, 222, 128, 0.25)';
     ctx.fillRect(ix + 4, Math.round(item.y + 22), 20, 5);
     const spr = item.type === 'chopp' ? choppSprite : bretzelSprite;
-    if (spr.complete && spr.naturalWidth > 0) ctx.drawImage(spr, ix, item.type === 'chopp' ? iy : iy + 4);
+    drawSpr(spr, ix, item.type === 'chopp' ? iy : iy + 4);
 }
 
 function draw() {
@@ -565,14 +569,14 @@ function draw() {
         } else if (s.type === 'TRUCK') {
             ctx.fillStyle = '#dc2626'; ctx.fillRect(s.x, s.y + 4, 42, s.h - 8);
             ctx.fillStyle = '#64748b'; ctx.fillRect(s.x + 42, s.y + 7, s.w - 42, s.h - 14);
-            for (let c = 0; c < player.coilsDelivered; c++) if (coilSprite.complete) ctx.drawImage(coilSprite, s.x + 46 + c * 32, s.y + 14);
+            for (let c = 0; c < player.coilsDelivered; c++) drawSpr(coilSprite, s.x + 46 + c * 32, s.y + 14);
         } else if (s.type === 'FOUNTAIN') {
             ctx.fillStyle = '#64748b'; ctx.fillRect(s.x, s.y, s.w, s.h);
             ctx.fillStyle = '#0284c7'; ctx.fillRect(s.x + 6, s.y + 6, s.w - 12, s.h - 12);
         }
     });
     pickups.forEach(item => drawPickupItem(item));
-    steelCoils.forEach(coil => { if (!coil.collected && coilSprite.complete) ctx.drawImage(coilSprite, coil.x, coil.y); });
+    steelCoils.forEach(coil => { if (!coil.collected) drawSpr(coilSprite, coil.x, coil.y); });
     barrels.forEach(b => {
         ctx.fillStyle = '#14101d'; ctx.fillRect(Math.round(b.x), Math.round(b.y), 20, 22);
         ctx.fillStyle = '#b45309'; ctx.fillRect(Math.round(b.x + 2), Math.round(b.y + 2), 16, 18);
