@@ -12,23 +12,33 @@ body {
     color: #fff8e7;
     font-family: 'Press Start 2P', monospace;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: 100dvh;
     overflow: hidden;
 }
 
+#app-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 460px;
+    height: 100dvh;
+    padding: 6px;
+    gap: 6px;
+}
+
 #game-wrapper {
     position: relative;
     width: 100%;
-    max-width: 960px;
-    aspect-ratio: 16 / 9;
-    max-height: 76vh;
+    flex: 1;
+    aspect-ratio: 9 / 16;
     background: #1a1429;
-    border: 4px solid #f59e0b;
-    border-radius: 12px;
-    box-shadow: 0 0 36px rgba(245, 158, 11, 0.45), inset 0 0 20px rgba(0, 0, 0, 0.85);
+    border: 3px solid #f59e0b;
+    border-radius: 14px;
+    box-shadow: 0 0 30px rgba(245, 158, 11, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.85);
     overflow: hidden;
 }
 
@@ -45,48 +55,55 @@ canvas {
     top: 0;
     left: 0;
     width: 100%;
-    padding: 10px 14px;
+    padding: 8px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     pointer-events: none;
     z-index: 10;
-    gap: 8px;
+    gap: 6px;
+}
+
+.hud-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
 }
 
 .hud-box {
     background: rgba(15, 23, 42, 0.88);
     border: 2px solid #fbbf24;
     border-radius: 8px;
-    padding: 7px 10px;
-    box-shadow: 0 4px 0 #090d16;
-    font-size: 9px;
-    line-height: 1.5;
+    padding: 6px 8px;
+    box-shadow: 0 3px 0 #090d16;
+    font-size: 8px;
+    line-height: 1.4;
 }
 
 .quest-box {
-    max-width: 260px;
+    max-width: 175px;
 }
 
 #status-tags {
-    font-size: 7px;
+    font-size: 6.5px;
     color: #f472b6;
 }
 
 .hud-label {
     color: #fbbf24;
-    font-size: 8px;
+    font-size: 7px;
     margin-bottom: 3px;
     display: flex;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
 }
 
 .bar-container {
-    width: 120px;
-    height: 11px;
+    width: 105px;
+    height: 9px;
     background: #0f172a;
-    border: 2px solid #fff8e7;
+    border: 1.5px solid #fff8e7;
     border-radius: 4px;
     overflow: hidden;
     margin-bottom: 4px;
@@ -107,9 +124,9 @@ canvas {
 }
 
 .quest-list {
-    font-size: 7.5px;
+    font-size: 6.5px;
     color: #e2e8f0;
-    line-height: 1.6;
+    line-height: 1.55;
 }
 
 .quest-done {
@@ -123,7 +140,7 @@ canvas {
     border: 2px solid #fbbf24;
     color: #fbbf24;
     border-radius: 8px;
-    padding: 7px 9px;
+    padding: 5px 8px;
     font-family: 'Press Start 2P', monospace;
     font-size: 9px;
     cursor: pointer;
@@ -132,14 +149,14 @@ canvas {
 
 #dialog-box {
     position: absolute;
-    bottom: 10px;
+    bottom: 8px;
     left: 50%;
     transform: translateX(-50%);
     width: 94%;
     background: rgba(15, 23, 42, 0.96);
     border: 3px solid #fbbf24;
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 10px 12px;
     z-index: 15;
     box-shadow: 0 6px 0 #000;
     display: flex;
@@ -149,21 +166,18 @@ canvas {
 
 #dialog-speaker {
     color: #fbbf24;
-    font-size: 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    font-size: 8.5px;
 }
 
 #dialog-text {
     color: #f8fafc;
-    font-size: 9px;
-    line-height: 1.65;
+    font-size: 8px;
+    line-height: 1.6;
 }
 
 #dialog-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
     justify-content: flex-end;
 }
@@ -173,9 +187,9 @@ canvas {
     color: #1a0f00;
     border: 2px solid #fff8e7;
     border-radius: 6px;
-    padding: 7px 11px;
+    padding: 7px 9px;
     font-family: 'Press Start 2P', monospace;
-    font-size: 8px;
+    font-size: 7px;
     cursor: pointer;
     box-shadow: 0 3px 0 #78350f;
 }
@@ -189,13 +203,13 @@ canvas {
 .overlay-screen {
     position: absolute;
     inset: 0;
-    background: rgba(12, 10, 24, 0.92);
+    background: rgba(12, 10, 24, 0.94);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 18px;
+    padding: 16px;
     z-index: 20;
     gap: 12px;
 }
@@ -208,23 +222,22 @@ canvas {
     background: #b91c1c;
     color: #fef08a;
     border: 2px solid #fbbf24;
-    padding: 5px 12px;
+    padding: 5px 10px;
     border-radius: 999px;
-    font-size: 8px;
-    letter-spacing: 1px;
+    font-size: 7px;
+    letter-spacing: 0.5px;
 }
 
 h1 {
-    font-size: clamp(16px, 3.2vw, 28px);
+    font-size: 16px;
     color: #fbbf24;
-    text-shadow: 3px 3px 0 #92400e, -1px -1px 0 #000;
-    line-height: 1.3;
+    text-shadow: 2px 2px 0 #92400e, -1px -1px 0 #000;
+    line-height: 1.4;
 }
 
 .subtitle {
-    font-size: clamp(8px, 1.5vw, 10px);
+    font-size: 8px;
     color: #cbd5e1;
-    max-width: 650px;
     line-height: 1.65;
 }
 
@@ -232,14 +245,15 @@ h1 {
     background: rgba(30, 41, 59, 0.9);
     border: 2px solid #38bdf8;
     border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 8px;
+    padding: 10px 12px;
+    font-size: 7.5px;
     line-height: 1.8;
     color: #e2e8f0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px 14px;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
     text-align: left;
+    width: 100%;
 }
 
 .key-tag {
@@ -251,49 +265,32 @@ h1 {
     color: #1a0f00;
     border: 3px solid #fff8e7;
     border-radius: 10px;
-    padding: 12px 22px;
+    padding: 12px 18px;
     font-family: 'Press Start 2P', monospace;
-    font-size: clamp(10px, 1.9vw, 13px);
+    font-size: 10px;
     cursor: pointer;
-    box-shadow: 0 5px 0 #78350f;
+    box-shadow: 0 4px 0 #78350f;
 }
 
 .arcade-btn:active {
-    transform: translateY(3px);
+    transform: translateY(2px);
     box-shadow: 0 2px 0 #78350f;
 }
 
 #mobile-controls {
     display: flex;
     width: 100%;
-    max-width: 960px;
-    padding: 8px 18px;
+    padding: 4px 8px 6px 8px;
     justify-content: space-between;
     align-items: center;
     z-index: 25;
 }
 
-@media (min-width: 900px) and (pointer: fine) {
-    #mobile-controls {
-        display: none;
-    }
-    #game-wrapper {
-        max-height: 84vh;
-    }
-}
-
-@media (max-width: 899px), (pointer: coarse) {
-    #game-wrapper {
-        max-height: 58vh;
-        width: 98vw;
-    }
-}
-
 .dpad {
     display: grid;
-    grid-template-columns: repeat(3, 48px);
-    grid-template-rows: repeat(3, 48px);
-    gap: 4px;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 3px;
 }
 
 .dpad-btn {
@@ -302,7 +299,7 @@ h1 {
     border-radius: 10px;
     color: #fbbf24;
     font-family: 'Press Start 2P', monospace;
-    font-size: 13px;
+    font-size: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -316,22 +313,30 @@ h1 {
 }
 
 .action-pad {
-    display: flex;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, 58px);
+    gap: 8px;
+    align-items: center;
 }
 
 .rpg-touch-btn {
-    width: 66px;
-    height: 66px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
-    border: 3px solid #fff8e7;
+    border: 2.5px solid #fff8e7;
     font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
+    font-size: 7.5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 5px 0 #000;
+    box-shadow: 0 4px 0 #000;
 }
 
-.btn-a { background: #22c55e; color: #052e16; }
+.rpg-touch-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #000;
+}
+
+.btn-a { background: #22c55e; color: #052e16; grid-column: span 2; justify-self: center; width: 64px; height: 64px; font-size: 8.5px; }
 .btn-b { background: #f59e0b; color: #1a0f00; }
+.btn-c { background: #38bdf8; color: #082f49; }

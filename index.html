@@ -3,96 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>O Rei do Chopp RPG - Festa Urbana</title>
+    <title>O Rei do Chopp RPG - Festa Urbana 9:16</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="game-wrapper">
-        <canvas id="gameCanvas"></canvas>
+    <div id="app-container">
+        <div id="game-wrapper">
+            <canvas id="gameCanvas"></canvas>
 
-        <div id="hud">
-            <div class="hud-box">
-                <div class="hud-label">
-                    <span id="hero-lvl">LVL 1 BÁVARO</span>
-                    <span id="hero-xp">XP 0/100</span>
+            <div id="hud">
+                <div class="hud-box">
+                    <div class="hud-label">
+                        <span id="hero-lvl">LVL 1 BÁVARO</span>
+                        <span id="hero-xp">XP 0/100</span>
+                    </div>
+                    <div class="bar-container" title="Fôlego">
+                        <div id="hp-bar" class="hp-fill"></div>
+                    </div>
+                    <div class="hud-label">
+                        <span>BEBEDEIRA</span>
+                        <span id="drunk-pct">0%</span>
+                    </div>
+                    <div class="bar-container" title="Nível de Embriaguez">
+                        <div id="drunk-bar" class="drunk-fill"></div>
+                    </div>
+                    <div id="status-tags"></div>
                 </div>
-                <div class="bar-container" title="Fôlego">
-                    <div id="hp-bar" class="hp-fill"></div>
+
+                <div class="hud-right">
+                    <button id="sound-btn" title="Ligar/Desligar Som">🔊</button>
+                    <div class="hud-box quest-box">
+                        <div class="hud-label"><span>MISSÕES</span></div>
+                        <div id="quest-list" class="quest-list">
+                            <div>• Carregando...</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="hud-label">
-                    <span>BEBEDEIRA</span>
-                    <span id="drunk-pct">0%</span>
-                </div>
-                <div class="bar-container" title="Nível de Embriaguez">
-                    <div id="drunk-bar" class="drunk-fill"></div>
-                </div>
-                <div id="status-tags"></div>
             </div>
 
-            <div class="hud-box quest-box">
-                <div class="hud-label"><span>MISSÕES DA PRAÇA</span></div>
-                <div id="quest-list" class="quest-list">
-                    <div>• Carregando praça...</div>
+            <div id="dialog-box" class="hidden">
+                <div id="dialog-speaker">🍺 PERSONAGEM</div>
+                <div id="dialog-text">Texto do diálogo...</div>
+                <div id="dialog-actions">
+                    <button id="dialog-close-btn" class="dlg-btn">CONTINUAR [E]</button>
                 </div>
             </div>
 
-            <button id="sound-btn" title="Ligar/Desligar Som">🔊 SOM</button>
+            <div id="start-screen" class="overlay-screen">
+                <div class="pixel-badge">ACTION RPG • 9:16 VERTICAL</div>
+                <h1>O REI DO CHOPP<br>A SAGA DA PRAÇA ALEMÃ</h1>
+                <p class="subtitle">
+                    Você é o gerente barbudo de 1,89m da Transportadora de Bobinas de Aço! 
+                    Explore a grande cidade festiva, embarque 4 bobinas no caminhão, 
+                    dance no coreto bávaro, quebre 6 barris e desafie o Barão do Chopp!
+                </p>
+                <div class="controls-box">
+                    <div><span class="key-tag">D-PAD</span> Mover</div>
+                    <div><span class="key-tag">FALAR</span> Interagir</div>
+                    <div><span class="key-tag">BRINDE</span> Quebrar Barril</div>
+                    <div><span class="key-tag">CORRER</span> Dash Rápido</div>
+                </div>
+                <button id="start-btn" class="arcade-btn">🍺 INICIAR AVENTURA</button>
+            </div>
+
+            <div id="end-screen" class="overlay-screen hidden">
+                <div id="end-badge" class="pixel-badge">FIM DE JORNADA</div>
+                <h1 id="end-title">RESSACA MONSTRA!</h1>
+                <p id="end-desc" class="subtitle"></p>
+                <button id="restart-btn" class="arcade-btn">🔄 JOGAR NOVAMENTE</button>
+            </div>
         </div>
 
-        <div id="dialog-box" class="hidden">
-            <div id="dialog-speaker">🍺 PERSONAGEM</div>
-            <div id="dialog-text">Texto do diálogo...</div>
-            <div id="dialog-actions">
-                <button id="dialog-close-btn" class="dlg-btn">CONTINUAR [E]</button>
+        <div id="mobile-controls">
+            <div class="dpad">
+                <div></div>
+                <button class="dpad-btn" data-dir="up">▲</button>
+                <div></div>
+                <button class="dpad-btn" data-dir="left">◀</button>
+                <div></div>
+                <button class="dpad-btn" data-dir="right">▶</button>
+                <div></div>
+                <button class="dpad-btn" data-dir="down">▼</button>
+                <div></div>
             </div>
-        </div>
-
-        <div id="start-screen" class="overlay-screen">
-            <div class="pixel-badge">ACTION RPG • 32-BITS URBANO</div>
-            <h1>O REI DO CHOPP<br>A SAGA DA PRAÇA ALEMÃ</h1>
-            <p class="subtitle">
-                Você é o gerente barbudo de 1,89m da Transportadora de Bobinas de Aço! 
-                Organize o carregamento das bobinas na praça alemã, vença o torneio de chopp 
-                e conte com sua esposa para curar a bebedeira!
-            </p>
-            <div class="controls-box">
-                <div><span class="key-tag">D-PAD / WASD</span> Andar pela Cidade</div>
-                <div><span class="key-tag">FALAR / E</span> Interagir / Missões</div>
-                <div><span class="key-tag">BRINDE / Z</span> Brinde Smash!</div>
-                <div><span class="key-tag">ESPOSA VIP</span> Cura Bebedeira!</div>
+            <div class="action-pad">
+                <button id="btn-dash" class="rpg-touch-btn btn-c">CORRER</button>
+                <button id="btn-smash" class="rpg-touch-btn btn-b">BRINDE</button>
+                <button id="btn-interact" class="rpg-touch-btn btn-a">FALAR</button>
             </div>
-            <button id="start-btn" class="arcade-btn">🍺 INICIAR AVENTURA RPG</button>
-        </div>
-
-        <div id="end-screen" class="overlay-screen hidden">
-            <div id="end-badge" class="pixel-badge">FIM DE JORNADA</div>
-            <h1 id="end-title">RESSACA MONSTRA!</h1>
-            <p id="end-desc" class="subtitle"></p>
-            <button id="restart-btn" class="arcade-btn">🔄 JOGAR NOVAMENTE</button>
         </div>
     </div>
 
-    <div id="mobile-controls">
-        <div class="dpad">
-            <div></div>
-            <button class="dpad-btn" data-dir="up">▲</button>
-            <div></div>
-            <button class="dpad-btn" data-dir="left">◀</button>
-            <div></div>
-            <button class="dpad-btn" data-dir="right">▶</button>
-            <div></div>
-            <button class="dpad-btn" data-dir="down">▼</button>
-            <div></div>
-        </div>
-        <div class="action-pad">
-            <button id="btn-smash" class="rpg-touch-btn btn-b">BRINDE</button>
-            <button id="btn-interact" class="rpg-touch-btn btn-a">FALAR</button>
-        </div>
-    </div>
-
-    <script src="game.js"><\/script>
+    <script src="game.js"></script>
 </body>
 </html>
